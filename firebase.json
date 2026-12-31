@@ -1,0 +1,29 @@
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/resume", "destination": "/#resume", "type": 302 },
+      { "source": "/contact", "destination": "/#contact", "type": 302 },
+      { "source": "/admin", "destination": "/", "type": 302 }
+    ],
+    "rewrites": [
+      { "source": "/privacy-policy", "destination": "/index.html" },
+      { "source": "/terms-of-service", "destination": "/index.html" }
+    ],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ] },
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    ]
+  },
+  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", "*.test.js", ".git", "*.local"] }],
+  "emulators": {
+    "functions": { "port": 5001 },
+    "firestore": { "port": 8080 },
+    "ui": { "enabled": false }
+  }
+}

@@ -22,3 +22,12 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+/dist
+/functions/node_modules
+/functions/.env*
+*.local
+.firebase
+firebase-debug.log
+firestore-debug.log
+.vercel
+/.claude
