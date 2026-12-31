@@ -1,140 +1,69 @@
-# Kelsey Stephenson - Professional Portfolio
+# kelseysinclaire.com
 
-A modern, responsive portfolio website for Kelsey Stephenson, showcasing her professional experience, skills, and contact information. Built with React, Material-UI, and Firebase.
+Kelsey Sinclaire Stephenson's site: a petal animation that illustrates her career, an AI assistant that answers
+questions about her résumé, and a scheduler that books time on her Google Calendar.
 
-![Portfolio Screenshot](./public/images/portfolio-screenshot.png)
+| Part | Where |
+| --- | --- |
+| Facts used by the page **and** the assistant | `src/content/profile.ts` |
+| Petal shapes and animation (three.js) | `src/petals/` |
+| Assistant: Gemini through Firebase AI Logic | `src/assistant/` (`prompt.ts` holds the rules) |
+| Fallback answers when the AI can't be reached | `src/assistant/resumeAnswers.ts` |
+| Booking backend (Cloud Functions) | `functions/` (`slots.js` holds working hours) |
 
-## Features
+## Run it locally
 
-- **Responsive Design**: Looks great on all devices
-- **Modern UI**: Clean, professional interface with smooth animations
-- **Contact Form**: Integrated contact form with email notifications
-- **Scheduling**: Google Calendar integration for easy appointment booking
-- **Resume**: Professional resume with interactive case studies
-- **Dark/Light Mode**: Toggle between light and dark themes
+    npm install && npm --prefix functions install
+    echo 'VITE_USE_EMULATORS=true' > .env.development.local
+    echo 'CALENDAR_ID=' > functions/.env.local
+    npm run emulators   # terminal 1: booking backend, no real calendar
+    npm run dev         # terminal 2: http://localhost:5173
 
-## Tech Stack
+Tests: `npm test` and `npm --prefix functions test`.
 
-- **Frontend**: React 18, Material-UI 5, Framer Motion
-- **Backend**: Firebase (Authentication, Firestore, Hosting)
-- **Styling**: CSS-in-JS with Material-UI's styled components
-- **Form Handling**: React Hook Form with Yup validation
-- **State Management**: React Context API
-- **Routing**: React Router v6
+## Deploy
 
-## Getting Started
+Firebase project: `kelsey-portfolio-667eb`. Hosting: Firebase Hosting (https://kelsey-portfolio-667eb.web.app).
 
-### Prerequisites
+    npm test && npm run build
+    firebase deploy --only hosting      # the site
+    firebase deploy --only functions    # the booking backend
 
-- Node.js (v16 or higher)
-- npm or yarn
-- Firebase account (for backend services)
-- Google Cloud Project with Calendar API enabled
+Two git-ignored files are needed. Without the first, the build has no AI chat or booking.
 
-### Installation
+- `.env.production.local`: the names in `.env.example`. Get the values from `firebase apps:sdkconfig WEB`, and the
+  App Check site key from `gcloud recaptcha keys list`.
+- `functions/.env.kelsey-portfolio-667eb`: `CALENDAR_ID=<Kelsey's calendar ID, usually her Gmail address>`.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/shaunfitzgarald/kelsey-portfolio.git
-   cd kelsey-portfolio
-   ```
+### Already set up
 
-2. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+AI Logic (Agent Platform Gemini API, request telemetry off), App Check with a reCAPTCHA Enterprise key limited to
+the site's domains, the Calendar API and both booking functions. For local work with real AI, use an App Check debug
+token. Don't add `localhost` to the key.
 
-3. Set up environment variables:
-   Create a `.env` file in the root directory and add your Firebase and Google API credentials:
-   ```
-   REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
-   REACT_APP_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-   REACT_APP_FIREBASE_PROJECT_ID=your_firebase_project_id
-   REACT_APP_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-   REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-   REACT_APP_FIREBASE_APP_ID=your_firebase_app_id
-   REACT_APP_GOOGLE_CALENDAR_API_KEY=your_google_calendar_api_key
-   REACT_APP_GOOGLE_CALENDAR_ID=your_google_calendar_id
-   ```
+### Still to do
 
-4. Start the development server:
-   ```bash
-   npm start
-   # or
-   yarn start
-   ```
-   Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. **Calendar.** In Google Calendar, Kelsey shares her calendar with
+   `118532937802-compute@developer.gserviceaccount.com` and allows "Make changes to events". Until then no times are offered.
+2. **Domain.** At Porkbun, change these records and leave the Proton Mail MX and TXT records alone. Then remove the
+   domain from Vercel and delete `vercel.json`.
 
-## Google Calendar Integration
+   | Host | Remove | Add |
+   | --- | --- | --- |
+   | (blank) | A `216.198.79.193` | A `199.36.158.100` |
+   | (blank) | | TXT `hosting-site=kelsey-portfolio-667eb` |
+   | `www` | CNAME `4561c2f9ae8e717b.vercel-dns-017.com` | CNAME `kelsey-portfolio-667eb.web.app` |
 
-To enable scheduling functionality:
+3. **Cost.** Set a budget alert, and lower the AI Logic per-user rate limit from its default of 100 requests a minute.
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select an existing one
-3. Enable the Google Calendar API
-4. Create API credentials (OAuth 2.0 Client ID)
-5. Add your domain to authorized JavaScript origins
-6. Set up the consent screen
-7. Add the Google Calendar ID and API key to your `.env` file
+## Good to know
 
-## Deployment
-
-To deploy to Firebase Hosting:
-
-1. Install Firebase CLI:
-   ```bash
-   npm install -g firebase-tools
-   ```
-
-2. Login to Firebase:
-   ```bash
-   firebase login
-   ```
-
-3. Initialize Firebase Hosting:
-   ```bash
-   firebase init
-   ```
-
-4. Build and deploy:
-   ```bash
-   npm run build
-   firebase deploy
-   ```
-
-## Available Scripts
-
-- `npm start` - Runs the app in development mode
-- `npm test` - Launches the test runner
-- `npm run build` - Builds the app for production
-- `npm run eject` - Ejects from Create React App (irreversible)
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-For any questions or feedback, please open an issue or contact the repository maintainer.
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Change the AI model** without a deploy: set `assistant_model` in Firebase Remote Config. The default is `gemini-3.8-flash`, and
+  `gemini-3.5-flash-lite` takes over when it's busy. On 30 December 2026 the newer `gemini-helium` and
+  `gemini-4-hydrogen` refused almost every request for lack of capacity, so test before switching.
+- **Meeting hours**: weekdays 9 to 4 Pacific, 30 minutes, 24 hours' notice, 3 weeks ahead. Kelsey blocks any other
+  time, holidays included, by adding a busy event to her calendar.
+- **Visitors don't get an email.** They see a confirmation with calendar links. Kelsey gets the event with their
+  email address, and sends the call link herself.
+- **To cancel a meeting**, delete the calendar event *and* its document in the Firestore `bookings` collection.
+  The time stays blocked until both are gone.
